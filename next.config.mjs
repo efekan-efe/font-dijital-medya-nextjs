@@ -6,6 +6,12 @@ const nextConfig = {
   // yapılsın (biraz daha uzun sürer ama tüm çekirdekleri doldurup diğer siteleri yavaşlatmaz).
   experimental: {
     cpus: 1,
+    // Hostinger derleme ortamı yerel (127.0.0.1) TCP bağlantılarına izin vermiyor; Turbopack'in varsayılan
+    // "childProcesses" yöntemi PostCSS işçileriyle soket üzerinden konuştuğu için build ECONNREFUSED ile düşüyordu.
+    // Worker thread'ler süreç içinde çalışır, soket açmaz (ayrıca daha az bellek/CPU kullanır).
+    // Not: Node.js >= 24.13.1'de Next bilinen bir Node hatası yüzünden otomatik olarak childProcesses'e döner;
+    // Hostinger Node 22 kullandığı için orada worker thread'ler devrede.
+    turbopackPluginRuntimeStrategy: "workerThreads",
   },
   images: {
     // Yalnızca WebP: AVIF kodlaması sunucuda birkaç kat daha fazla CPU harcıyor (paylaşımlı sunucu)
