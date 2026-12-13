@@ -10,9 +10,9 @@ const PostCategoryBadge = ({ icon: Icon, category = "Web Tasarım", blank = fals
   }
 
   return (
-    <div className={`w-fit rounded-full px-2.5 py-1 ${blank ? "bg-white text-primaryBlack border border-black/25 text-sm" : "text-xs text-primaryColor bg-softPink"}`}>
+    <div className={`w-fit rounded-full px-2.5 py-1 ${blank ? "bg-white text-primaryBlack border border-black/25 text-sm" : "text-xs text-secondaryColor bg-softPink"}`}>
       <div className="flex justify-start items-center gap-1">
-        <Icon className="text-primaryColor w-4 h-4" />
+        <Icon className="text-primaryColor w-4 h-4" aria-hidden="true" />
         <p className="font-medium">{category}</p>
       </div>
     </div>

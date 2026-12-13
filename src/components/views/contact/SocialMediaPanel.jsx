@@ -9,12 +9,12 @@ const SocialMediaPanel = () => {
   const socialMediaData = [
     {
       title: "WhatsApp",
-      textColor: "text-[#29A71A]",
+      textColor: "text-[#166534]",
       icon: whatsapp,
       iconBackground: "bg-[#29A71A]",
       background: "bg-[#29A71A]/25",
       value: "+90 532 389 16 58",
-      link: "https://wa.me/+905323891658",
+      link: "https://wa.me/905323891658",
     },
     {
       title: "Instagram",
@@ -27,7 +27,7 @@ const SocialMediaPanel = () => {
     },
     {
       title: "Facebook",
-      textColor: "text-[#1877F2]",
+      textColor: "text-[#0b57d0]",
       icon: facebook,
       iconBackground: "bg-[#1877F2]",
       background: "bg-[#1877F2]/25",
@@ -36,7 +36,7 @@ const SocialMediaPanel = () => {
     },
     {
       title: "E-posta Adresi",
-      textColor: "text-[#5C45FD]",
+      textColor: "text-secondaryColor",
       icon: mail,
       iconBackground: "bg-[#5C45FD]",
       background: "bg-[#5C45FD]/25",
@@ -48,9 +48,14 @@ const SocialMediaPanel = () => {
   return (
     <div className="border border-primaryColor/50 p-4 flex flex-col gap-4">
       {socialMediaData.map((media, index) => (
-        <Link href={media.link} key={index} className={`grid grid-cols-[64px_1fr] items-center gap-2.5 p-4 rounded-2xl ${media.background}`}>
+        <Link
+          href={media.link}
+          key={index}
+          {...(media.link.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          className={`grid grid-cols-[64px_1fr] items-center gap-2.5 p-4 rounded-2xl ${media.background}`}
+        >
           <div className={`w-16 h-16 flex justify-center items-center rounded-full ${media.iconBackground}`}>
-            <Image className="w-8 h-8" src={media.icon} alt={media.title} />
+            <Image className="w-8 h-8" src={media.icon} alt="" />
           </div>
           <div className="w-full flex flex-col gap-0">
             <h3 className={`font-semibold text-xl ${media.textColor}`}>{media.title}</h3>

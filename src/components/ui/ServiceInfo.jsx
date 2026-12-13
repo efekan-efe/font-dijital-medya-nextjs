@@ -9,6 +9,16 @@ import SparkleIcon from "../icons/SparkleIcon";
 
 // Varsayılan görseli import et (Yolu projene göre kontrol et!)
 import defaultHizmetGorsel from "@/assets/images/hizmet_detay_yan_gorsel.webp";
+import { whatsappLink } from "@/lib/site";
+
+// WP başlığını WhatsApp mesajına koymak için düz metne çevir (etiketler ve yaygın HTML varlıkları)
+const stripTags = (html) =>
+  String(html ?? "")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&#0?38;|&amp;/g, "&")
+    .replace(/&#8217;|&#039;|&#39;/g, "’")
+    .replace(/&nbsp;/g, " ")
+    .trim();
 
 const ServiceInfo = ({ title, description, image, listItems }) => {
   // Eğer 'image' geçerli bir string ise onu kullan, değilse 'defaultHizmetGorsel'i kullan.
@@ -26,7 +36,8 @@ const ServiceInfo = ({ title, description, image, listItems }) => {
             width={546}
             height={400}
             className="object-cover rounded-xl w-full h-auto"
-            priority // Sayfa açılışında hızlı yüklenmesi için
+            preload // İlk ekrandaki ana görsel: <head> içinde önden yüklenir (LCP)
+            sizes="(min-width: 768px) 50vw, 100vw"
           />
         ) : (
           // Eğer ne API'den resim geldi ne de varsayılan resim varsa, gri bir kutu göster
@@ -44,7 +55,7 @@ const ServiceInfo = ({ title, description, image, listItems }) => {
             </p>
           </TitleBadge>
 
-          <h1 className="w-full text-4xl font-bold text-primaryBlack max-md:text-3xl">{title ? <span dangerouslySetInnerHTML={{ __html: title }} /> : "Hizmet Detayları"}</h1>
+          <h2 className="w-full text-4xl font-bold text-primaryBlack max-md:text-3xl">{title ? <span dangerouslySetInnerHTML={{ __html: title }} /> : "Hizmet Detayları"}</h2>
         </div>
 
         <p className="text-[#12141D]/70 whitespace-pre-line">{description || "Hizmet açıklaması hazırlanıyor..."}</p>
@@ -53,16 +64,30 @@ const ServiceInfo = ({ title, description, image, listItems }) => {
           {listItems && listItems.length > 0
             ? listItems.map((item, index) => (
                 <li key={index} className="flex justify-start items-center gap-1">
-                  <Image src={serviceTick} alt="Tick" width={20} height={20} />
+                  <Image src={serviceTick} alt="" width={20} height={20} />
                   <p className="text-primaryBlack text-sm font-medium">{item}</p>
                 </li>
               ))
             : null}
         </ul>
 
-        <CustomButton className={"text-base border border-white/50 max-md:text-sm w-fit"} leftComponent={<SparkleIcon className="fill-white" />} rightComponent={<SparkleIcon className="fill-white" />} variant="filledButton" sizes="lg">
-          Bizimle Yükselenler
-        </CustomButton>
+        <div className="flex flex-wrap items-center gap-3">
+          <CustomButton
+            href={whatsappLink(`Merhaba, ${stripTags(title) || "hizmetleriniz"} hakkında bilgi ve teklif almak istiyorum.`)}
+            external
+            data-track-location="service_info"
+            className={"text-base border border-white/50 max-md:text-sm w-fit"}
+            leftComponent={<SparkleIcon className="fill-white" />}
+            rightComponent={<SparkleIcon className="fill-white" />}
+            variant="filledButton"
+            size="lg"
+          >
+            Teklif Alın
+          </CustomButton>
+          <CustomButton href="/referanslar" variant="emptyButton" size="lg" className="text-base max-md:text-sm">
+            Referanslarımız
+          </CustomButton>
+        </div>
       </div>
     </div>
   );

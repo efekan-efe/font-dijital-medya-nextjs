@@ -6,7 +6,7 @@ const BlogContent = ({ title, content, featuredImage, categories, date, author }
     <div className="w-full flex flex-col gap-4 font-inter">
       {/* 1. Öne Çıkan Görsel */}
       <div className="w-full h-[400px] relative rounded-xl overflow-hidden">
-        <Image className="object-cover" src={featuredImage} alt={title} fill priority />
+        <Image className="object-cover" src={featuredImage} alt={title} fill preload sizes="(min-width: 950px) 800px, 100vw" />
       </div>
 
       {/* 2. Kategoriler */}

@@ -3,11 +3,12 @@ import customerReviewIcon from "@/assets/references/icons/customerReviewIcon.svg
 import { CustomButton } from "../ui/CustomButton";
 import SparkleIcon from "../icons/SparkleIcon";
 
-const ReferenceCard = ({ image, title, description, customerReview, link }) => {
+const ReferenceCard = ({ image, title, description, customerReview, link, preload = false }) => {
   return (
     <div className="max-w-[400px] flex flex-col gap-4 border border-primaryColor/50 rounded-t-[20px] rounded-b-xl p-2 font-inter">
       <div style={{ scrollbarWidth: "none" }} className="border border-primaryColor/50 rounded-t-[18px] w-full max-h-[385px] overflow-auto">
-        <Image src={image} alt={title} />
+        {/* Kart en fazla 400px genişliğinde: daha büyük görsel indirilmesin. İlk kart ilk ekranda göründüğü için önden yüklenir. */}
+        <Image src={image} alt={title} sizes="(max-width: 440px) 92vw, 400px" preload={preload} loading={preload ? undefined : "lazy"} />
       </div>
 
       <div className="flex flex-col gap-2">

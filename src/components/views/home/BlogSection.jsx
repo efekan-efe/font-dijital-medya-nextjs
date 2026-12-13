@@ -1,4 +1,5 @@
 import BlogSlider from "./BlogSlider";
+import { authorDisplayName } from "@/lib/site";
 
 // --- YARDIMCI FONKSİYONLAR ---
 const stripHtml = (html) => {
@@ -30,7 +31,7 @@ export default async function BlogSection({ data }) {
 
   const formattedPosts = rawPosts.map((post) => {
     const imageUrl = post._embedded?.["wp:featuredmedia"]?.[0]?.source_url || "/placeholder-image.jpg";
-    const authorName = post._embedded?.["author"]?.[0]?.name || "Admin";
+    const authorName = authorDisplayName(post._embedded?.["author"]?.[0]?.name);
     const categoryName = post._embedded?.["wp:term"]?.[0]?.[0]?.name || "Genel";
     const description = stripHtml(post.excerpt?.rendered || "");
     const readingTime = calculateReadingTime(post.content.rendered);

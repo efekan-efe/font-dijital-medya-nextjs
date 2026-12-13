@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useLayoutEffect } from "react";
+import { useState, useRef } from "react";
 import Breadcrumb from "@/components/shared/Breadcrumb";
 import FaqCategories from "@/components/views/faq/FaqCategories";
 import FaqSearch from "@/components/views/faq/FaqSearch";
@@ -12,9 +12,6 @@ import FaqCallUs from "@/components/ui/FaqCallUs";
 import { faqData } from "../../../../data/dummy-faq";
 // Not: Import yolunu projendeki konuma göre kontrol etmen gerekebilir.
 
-// GSAP
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export default function FaqPageContent() {
   const container = useRef(null);
@@ -50,43 +47,9 @@ export default function FaqPageContent() {
     return matchesCategory && matchesSearch;
   });
 
-  // GSAP: Ana blokların girişi
-  useLayoutEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: container.current,
-          start: "top 80%",
-          toggleActions: "play none none reverse",
-        },
-      });
-
-      // 1. Arama Çubuğu
-      tl.from(".faq-search-wrapper", {
-        y: -20,
-        opacity: 0,
-        duration: 0.6,
-        ease: "power2.out",
-      })
-        // 2. Alt Grid (Kategoriler ve Accordion)
-        .from(
-          ".faq-grid-wrapper",
-          {
-            y: 30,
-            opacity: 0,
-            duration: 0.8,
-            ease: "power2.out",
-          },
-          "-=0.3"
-        );
-    }, container);
-
-    return () => ctx.revert();
-  }, []);
 
   return (
-    <div ref={container} className="font-inter pb-10">
+    <div ref={container} data-reveal className="font-inter pb-10">
       <Breadcrumb badgeContent={badgeContent} titleContent={titleContent} />
 
       <div className="flex flex-col gap-10 mt-10 px-2 max-md:gap-4">

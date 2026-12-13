@@ -1,10 +1,8 @@
 "use client";
 
-import { useRef, useLayoutEffect } from "react";
+import { useRef } from "react";
 import { Search } from "lucide-react";
 
-// GSAP
-import gsap from "gsap";
 
 const FaqSearch = ({ searchTerm, onSearchChange }) => {
   const container = useRef(null);
@@ -14,7 +12,7 @@ const FaqSearch = ({ searchTerm, onSearchChange }) => {
   // Şimdilik sadece render'ı bozmamak için ref'i wrapper'a veriyoruz.
 
   return (
-    <div ref={container} className="max-w-7xl mx-auto w-full h-full flex flex-col gap-3 p-5 border border-primaryColor rounded-t-2xl">
+    <div ref={container} data-reveal className="max-w-7xl mx-auto w-full h-full flex flex-col gap-3 p-5 border border-primaryColor rounded-t-2xl">
       <h2 className="font-semibold text-xl leading-7 text-primaryColor">Aklınıza Takılan Sorular mı Var? Sorularınızın Cevaplarına Buradan Ulaşabilirsiniz.</h2>
       <div className="flex justify-start items-center gap-3 w-full">
         <div className="w-9 h-9 bg-primaryColor rounded-full flex justify-center items-center shrink-0">

@@ -75,7 +75,7 @@ export default async function Hizmetler() {
   const titleContent = <div dangerouslySetInnerHTML={{ __html: hizmetler_buyuk_baslik }} />;
 
   return (
-    <main className="flex flex-col items-center justify-center gap-10 w-full font-inter">
+    <div className="flex flex-col items-center justify-center gap-10 w-full font-inter">
       {/* Dinamik başlıkları gönderiyoruz */}
       <Breadcrumb badgeContent={badgeContent} titleContent={titleContent} />
 
@@ -83,6 +83,6 @@ export default async function Hizmetler() {
       <OurServices data={acf} />
 
       <ReferenceSlider />
-    </main>
+    </div>
   );
 }

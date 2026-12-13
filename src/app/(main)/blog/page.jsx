@@ -1,4 +1,9 @@
 import BlogPageContent from "@/components/views/blog/BlogPageContent";
+import { getBlogPosts } from "@/lib/blog";
+
+// Yazı listesi sunucuda çekilir ve sayfayla birlikte önbelleğe alınır (ISR); yazılar en geç 5 dakikada bir arka planda tazelenir.
+// WP o an yanıt vermezse Next son başarılı sayfayı sunmaya devam eder.
+export const revalidate = 300;
 
 async function getPageSeo() {
   const res = await fetch("https://portal.fontdijitalmedya.com/wp-json/wp/v2/pages?slug=blog&_embed", {
@@ -66,6 +71,7 @@ export async function generateMetadata() {
 }
 
 // 3. Sayfa İçeriği
-export default function BlogPage() {
-  return <BlogPageContent />;
+export default async function BlogPage() {
+  const posts = await getBlogPosts();
+  return <BlogPageContent posts={posts} />;
 }

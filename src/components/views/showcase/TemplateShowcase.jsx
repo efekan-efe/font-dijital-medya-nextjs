@@ -1,13 +1,10 @@
 // components/showcase/TemplateShowcase.jsx
 "use client";
 
-import { useState, useRef, useLayoutEffect } from "react";
+import { useState, useRef } from "react";
 import TemplateCard from "./TemplateCard";
 import LivePreviewModal from "./LivePreviewModal"; // Yeni modalı import ettik
 import { categories, templates } from "../../../../data/template-data";
-// ... (diğer importlar aynı kalabilir: TitleBadge, gsap vs.)
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 const TemplateShowcase = () => {
   const [activeCategory, setActiveCategory] = useState("all");
@@ -18,19 +15,6 @@ const TemplateShowcase = () => {
   const container = useRef(null);
   const filteredTemplates = activeCategory === "all" ? templates : templates.filter((t) => t.categoryId === activeCategory);
 
-  useLayoutEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
-      gsap.from(".header-anim", {
-        y: 30,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.2,
-        ease: "power3.out",
-      });
-    }, container);
-    return () => ctx.revert();
-  }, []);
 
   // Önizleme Fonksiyonu
   const handlePreview = (url, title) => {
@@ -43,7 +27,7 @@ const TemplateShowcase = () => {
   };
 
   return (
-    <div ref={container} className="w-full max-w-[1400px] mx-auto px-4 py-10 font-inter min-h-screen">
+    <div ref={container} data-reveal className="w-full max-w-[1400px] mx-auto px-4 py-10 font-inter min-h-screen">
       {/* MODAL BİLEŞENİ - Eğer açıksa render et */}
       {previewData.isOpen && <LivePreviewModal url={previewData.url} title={previewData.title} onClose={() => setPreviewData({ ...previewData, isOpen: false })} />}
 
@@ -73,7 +57,7 @@ const TemplateShowcase = () => {
         </aside>
 
         {/* SAĞ TARAF (Kartlar Grid) */}
-        <main className="flex-1 w-full">
+        <div className="flex-1 w-full">
           {filteredTemplates.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
               {filteredTemplates.map((item) => (
@@ -98,7 +82,7 @@ const TemplateShowcase = () => {
               </button>
             </div>
           )}
-        </main>
+        </div>
       </div>
 
       {/* Style blocks... */}

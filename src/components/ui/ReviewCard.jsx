@@ -1,18 +1,13 @@
 import Image from "next/image";
-import { Star } from "lucide-react";
 import googleLogo from "@/assets/icons/google_logo.svg";
 
-const ReviewCard = ({ name, image, rating, date, comment }) => {
-  const StarRating = ({ rating }) => {
-    return (
-      <div className="flex items-center gap-x-0.5">
-        {Array.from({ length: 5 }, (_, index) => (
-          <Star key={index} className={`h-6 w-6 ${index < rating ? "text-yellow-400 fill-yellow-400" : "text-gray-300"}`} />
-        ))}
-      </div>
-    );
-  };
+// Yıldızlar tek bir öğe: CSS maskesi + puana göre doldurulan renk (bkz. globals.css .star-rating).
+// Kart başına 5 ayrı SVG basmak ana sayfa HTML'ini ~30 KB şişiriyordu.
+const StarRating = ({ rating }) => {
+  return <span role="img" aria-label={`5 üzerinden ${rating} yıldız`} className="star-rating" style={{ "--rating": rating }} />;
+};
 
+const ReviewCard = ({ name, image, rating, date, comment }) => {
   return (
     <div
       className="flex flex-col justify-between gap-3 min-h-[220px] py-6 px-4 bg-white relative border border-secondaryColor/20 rounded-xl

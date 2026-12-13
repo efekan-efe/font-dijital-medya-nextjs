@@ -1,7 +1,19 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
+  poweredByHeader: false,
+  // Sunucu, müşterilerin WordPress siteleriyle paylaşılıyor: build sırasında sayfa üretimi tek çekirdekte
+  // yapılsın (biraz daha uzun sürer ama tüm çekirdekleri doldurup diğer siteleri yavaşlatmaz).
+  experimental: {
+    cpus: 1,
+  },
   images: {
+    // Yalnızca WebP: AVIF kodlaması sunucuda birkaç kat daha fazla CPU harcıyor (paylaşımlı sunucu)
+    formats: ["image/webp"],
+    // Bir kez optimize edilen görsel 31 gün önbellekte kalsın, sunucu aynı görseli tekrar tekrar işlemesin
+    minimumCacheTTL: 2678400,
+    // 2048/3840 px varyantları bu tasarımda gerekmiyor; en pahalı kodlamalar onlar
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     // --- SVG AYARLARI (YENİ) ---
     dangerouslyAllowSVG: true,
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",

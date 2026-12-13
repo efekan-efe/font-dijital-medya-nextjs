@@ -1,21 +1,21 @@
 "use client";
 
-import { useRef, useLayoutEffect, useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import { CircleQuestionMark, ChevronLeft, ChevronRight } from "lucide-react";
 import FaqAccordion from "@/components/ui/FaqAccordion";
 
-// GSAP
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 const FaqAccordions = ({ filteredFaqs }) => {
   const container = useRef(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 6;
 
-  useEffect(() => {
+  // Filtre değişince ilk sayfaya dön (render sırasında state ayarlama; effect gerektirmez)
+  const [prevFilteredFaqs, setPrevFilteredFaqs] = useState(filteredFaqs);
+  if (filteredFaqs !== prevFilteredFaqs) {
+    setPrevFilteredFaqs(filteredFaqs);
     setCurrentPage(1);
-  }, [filteredFaqs]);
+  }
 
   const totalPages = Math.ceil(filteredFaqs.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
@@ -30,30 +30,9 @@ const FaqAccordions = ({ filteredFaqs }) => {
     setCurrentPage((prev) => Math.min(prev + 1, totalPages));
   };
 
-  // GSAP: Liste her değiştiğinde (sayfa veya filtre) animasyon çalışsın
-  useLayoutEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
-      // Accordion itemları
-      gsap.fromTo(
-        ".faq-item-anim",
-        { y: 20, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.5,
-          stagger: 0.1, // Sırayla gelme efekti
-          ease: "power2.out",
-          overwrite: "auto", // Önceki animasyonu ezerek yenisini başlatır
-        }
-      );
-    }, container);
-
-    return () => ctx.revert();
-  }, [faqsToDisplay]); // Bağımlılık: Gösterilen SSS'ler değiştiğinde çalışır
 
   return (
-    <div ref={container} className="w-full border border-primaryColor rounded-t-2xl p-5 bg-[#DBD4F5]/25 flex flex-col gap-5">
+    <div ref={container} data-reveal className="w-full border border-primaryColor rounded-t-2xl p-5 bg-[#DBD4F5]/25 flex flex-col gap-5">
       <div className="flex justify-start items-center gap-2">
         <CircleQuestionMark className="stroke-primaryColor" />
         <h3 className="font-semibold text-2xl leading-7 text-primaryColor">Sorular ve Cevaplar</h3>
@@ -62,7 +41,6 @@ const FaqAccordions = ({ filteredFaqs }) => {
       <div className="flex flex-col gap-5">
         {faqsToDisplay.length > 0 ? (
           faqsToDisplay.map((faq, index) => (
-            // Animasyon için wrapper div ekledik
             <div key={index} className="faq-item-anim">
               <FaqAccordion faq={faq} />
             </div>

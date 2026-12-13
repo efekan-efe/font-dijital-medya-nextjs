@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { authorDisplayName } from "@/lib/site";
 
 // BLOG Bileşenleri
 import BlogBreadcrumb from "@/components/views/blog/BlogBreadcrumb";
@@ -19,11 +20,22 @@ const calculateReadingTime = (content) => {
   return `${minutes} dk okuma`;
 };
 
+// Blog yazısı ve hizmet sayfaları ilk istekte oluşturulup önbelleğe alınır, 5 dakikada bir arka planda tazelenir.
+// (Önceden revalidate: 0 ile her istekte WP'ye 2 istek atılıyordu: yavaş ilk yanıt (TTFB) ve WP yükü.)
+export const revalidate = 300;
+const WP_REVALIDATE = 300;
+
+// Derleme sırasında hiçbir sayfa üretilmez; her slug ilk ziyarette oluşturulup önbelleğe alınır (ISR)
+export async function generateStaticParams() {
+  return [];
+}
+
 // --- AKILLI VERİ ÇEKME ---
 async function getContent(slug) {
+  const safeSlug = encodeURIComponent(slug);
   const [postRes, pageRes] = await Promise.all([
-    fetch(`https://portal.fontdijitalmedya.com/wp-json/wp/v2/posts?slug=${slug}&_embed`, { next: { revalidate: 0 } }),
-    fetch(`https://portal.fontdijitalmedya.com/wp-json/wp/v2/pages?slug=${slug}&_embed`, { next: { revalidate: 0 } }),
+    fetch(`https://portal.fontdijitalmedya.com/wp-json/wp/v2/posts?slug=${safeSlug}&_embed`, { next: { revalidate: WP_REVALIDATE } }),
+    fetch(`https://portal.fontdijitalmedya.com/wp-json/wp/v2/pages?slug=${safeSlug}&_embed`, { next: { revalidate: WP_REVALIDATE } }),
   ]);
 
   const posts = await postRes.json();
@@ -128,7 +140,7 @@ export default async function DynamicPage({ params }) {
     const content = data.content.rendered;
     const featuredImage = data._embedded?.["wp:featuredmedia"]?.[0]?.source_url || "/placeholder-image.jpg";
     const date = new Date(data.date).toLocaleDateString("tr-TR", { year: "numeric", month: "long", day: "numeric" });
-    const authorName = data._embedded?.["author"]?.[0]?.name || "Font Editör";
+    const authorName = authorDisplayName(data._embedded?.["author"]?.[0]?.name);
     const categories = data._embedded?.["wp:term"]?.[0] || [];
     const primaryCategoryName = categories.length > 0 ? categories[0].name : "Genel";
     const allTerms = data._embedded?.["wp:term"] || [];
@@ -151,7 +163,7 @@ export default async function DynamicPage({ params }) {
     // 🔥🔥🔥 RESİM ID DÜZELTME YAMASI BAŞLANGIÇ 🔥🔥🔥
     if (data?.acf?.hizmet_gorseli && typeof data.acf.hizmet_gorseli === "number") {
       try {
-        const mediaRes = await fetch(`https://fontdijitalmedya.com/wp-json/wp/v2/media/${data.acf.hizmet_gorseli}`);
+        const mediaRes = await fetch(`https://portal.fontdijitalmedya.com/wp-json/wp/v2/media/${data.acf.hizmet_gorseli}`, { next: { revalidate: WP_REVALIDATE } });
         if (mediaRes.ok) {
           const mediaData = await mediaRes.json();
           // Sadece URL değil, obje olarak ata:

@@ -3,6 +3,9 @@ import FeaturesSection from "@/components/views/home/FeaturesSection";
 import GoogleReviews from "@/components/views/home/GoogleReviews";
 import HeroSection from "@/components/views/home/HeroSection";
 import OurServices from "@/components/views/home/OurServices";
+import HomeContactCta from "@/components/views/home/HomeContactCta";
+import ProjectWizard from "@/components/views/home/ProjectWizard";
+import ReferenceSlider from "@/components/shared/ReferenceSlider";
 
 // --- ORTAK VERİ ÇEKME FONKSİYONU ---
 // Bu fonksiyon hem Metadata hem de Sayfa içeriği için çalışır.
@@ -80,12 +83,15 @@ export default async function HomePage() {
   const acf = pageData?.acf || {};
 
   return (
-    <main className="homepageMain flex flex-col">
+    <div className="homepageMain flex flex-col">
       <HeroSection data={acf} />
       <GoogleReviews data={acf} />
-      <OurServices data={acf} />
+      <OurServices data={acf} showHelp={false} />
+      <ProjectWizard />
       <FeaturesSection data={acf} />
+      <ReferenceSlider badgePrefix="Referanslarımız" badgeText="" title="Bizimle Büyüyen Markalar" />
       <BlogSection data={acf} />
-    </main>
+      <HomeContactCta />
+    </div>
   );
 }

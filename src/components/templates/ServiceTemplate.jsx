@@ -101,7 +101,7 @@ const ServiceTemplate = ({ data }) => {
   }
 
   return (
-    <main className="flex flex-col items-center justify-center gap-10 w-full font-inter">
+    <div className="flex flex-col items-center justify-center gap-10 w-full font-inter">
       {/* Breadcrumb başlığı artık WordPress'ten geliyor */}
       <Breadcrumb badgeContent={badgeContent} titleContent={titleContent} />
 
@@ -112,7 +112,7 @@ const ServiceTemplate = ({ data }) => {
       {/* Eğer en az 1 paket girilmişse bileşeni göster */}
       {priceCardData.length > 0 && <PriceCards priceCardData={priceCardData} />}
       <ReferenceSlider />
-    </main>
+    </div>
   );
 };
 

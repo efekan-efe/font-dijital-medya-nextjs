@@ -80,11 +80,11 @@ export default async function Hakkimizda() {
   const acf = pageData.acf || {};
 
   return (
-    <main className="flex flex-col items-center justify-center gap-10 mt-5">
+    <div className="flex flex-col items-center justify-center gap-10 mt-5">
       <InfoSection data={acf} />
       <WorkRules data={acf} />
       <GoogleReviews data={acf} />
       <ReferenceSlider />
-    </main>
+    </div>
   );
 }

@@ -1,5 +1,6 @@
-import { Phone } from "lucide-react";
+import { MessageCircle, Phone } from "lucide-react";
 import { CustomButton } from "./CustomButton";
+import { PHONE_URL, whatsappLink } from "@/lib/site";
 
 const FaqCallUs = () => {
   return (
@@ -10,9 +11,14 @@ const FaqCallUs = () => {
           <p className="text-primaryColor">Cevabını bulamadığınız sorularınız mı var? Lütfen yandaki butonu kullanarak bize ulaşın.</p>
         </div>
 
-        <CustomButton className="max-w-[198px] w-full" variant="emptyButton" leftComponent={<Phone className="" />}>
-          Hemen Görüş
-        </CustomButton>
+        <div className="flex flex-wrap gap-3" data-track-location="faq">
+          <CustomButton href={PHONE_URL} className="w-fit" variant="emptyButton" iconLeft={Phone}>
+            Hemen Arayın
+          </CustomButton>
+          <CustomButton href={whatsappLink("Merhaba, SSS sayfanızda cevabını bulamadığım bir sorum var.")} external className="w-fit" variant="filledButton" iconLeft={MessageCircle}>
+            WhatsApp&apos;tan Sorun
+          </CustomButton>
+        </div>
       </div>
     </div>
   );

@@ -1,17 +1,30 @@
-import Script from "next/script";
 import Header from "@/components/layout/Header";
 import UpperHeader from "@/components/layout/UpperHeader";
 import Footer from "@/components/layout/Footer";
 import "./globals.css";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import MobileHeader from "@/components/layout/MobileHeader";
-import Link from "next/link";
-import Image from "next/image";
+import LazyContactWidget from "@/components/contact-widget/LazyContactWidget";
+import RevealObserver from "@/components/layout/RevealObserver";
+import IconSprite from "@/components/icons/IconSprite";
+import SmoothScroll from "@/components/layout/SmoothScroll";
+import ConversionTracking from "@/components/layout/ConversionTracking";
+import CookieConsent from "@/components/consent/CookieConsent";
+import { CONSENT_KEY, CONSENT_VERSION } from "@/lib/consent";
 
-const inter = Inter({
-  subsets: ["latin"],
+// İlk boyamadan önce çalışır: ziyaretçi daha önce çerez tercihi yaptıysa <html data-consent="set"> ekler,
+// böylece sunucuda basılan çerez çubuğu hiç görünmez (JS yüklenmesini beklemeden).
+const consentBootScript = `try{var c=JSON.parse(localStorage.getItem("${CONSENT_KEY}")||"null");if(c&&c.version===${CONSENT_VERSION})document.documentElement.setAttribute("data-consent","set")}catch(e){}`;
+
+// Inter, yalnızca Türkçe karakterler + 400–700 ağırlıklarıyla tek dosya (~43 KB; Google'ın latin + latin-ext
+// dosyaları toplam ~133 KB'tı). Yeniden üretmek/ağırlık eklemek için: node scripts/fetch-font-subset.mjs
+const inter = localFont({
+  src: "./fonts/inter-tr-400-700.woff2",
+  weight: "400 700",
+  style: "normal",
   display: "swap",
   variable: "--font-inter",
+  fallback: ["system-ui", "Arial", "sans-serif"],
 });
 
 export const metadata = {
@@ -58,11 +71,21 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="tr" className={`${inter.variable}`}>
+    <html lang="tr" className={`${inter.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: consentBootScript }} />
+      </head>
       <body className="overflow-x-hidden">
-        <Link className="fixed bottom-5 left-5 max-w-20 z-50 max-sm:max-w-16 max-sm:bottom-14" href="https://wa.me/905323891658">
-          <Image width={128} height={128} className="w-full h-full" src="https://portal.fontdijitalmedya.com/wp-content/uploads/2026/01/whatsapp.webp" alt="WhatsApp" />
-        </Link>
+        <a
+          href="#icerik"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-white focus:text-primaryBlack focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg"
+        >
+          İçeriğe geç
+        </a>
+        <IconSprite />
+        <RevealObserver />
+        <SmoothScroll />
+        <ConversionTracking />
         {/* --- DESKTOP HEADER GRUBU --- */}
         {/* max-lg:hidden ekledik. Böylece mobilde bu alan tamamen yok olur, çakışma yapmaz. */}
         <div className="absolute top-0 w-full z-50">
@@ -77,32 +100,20 @@ export default function RootLayout({ children }) {
         <MobileHeader />
 
         {/* Main içeriği */}
-        <main>{children}</main>
+        <main id="icerik" tabIndex={-1} className="outline-none">
+          {children}
+        </main>
 
         {/* Footer */}
-        <div className="snap-footer-wrapper">
+        <div data-track-location="footer">
           <Footer />
         </div>
 
-        <Script src="https://www.googletagmanager.com/gtag/js?id=G-D38PTJ791Z" strategy="afterInteractive" />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-D38PTJ791Z');
-          `}
-        </Script>
+        {/* Mobil alt çubuk + masaüstü "Bize Ulaşın" menüsü */}
+        <LazyContactWidget />
 
-        <Script id="microsoft-clarity" strategy="afterInteractive">
-          {`
-            (function(c,l,a,r,i,t,y){
-                c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-                t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-                y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-            })(window, document, "clarity", "script", "qdbvhfa5hq");
-          `}
-        </Script>
+        {/* Çerez onayı: GA4 ve Clarity yalnızca onaydan sonra yüklenir */}
+        <CookieConsent />
       </body>
     </html>
   );

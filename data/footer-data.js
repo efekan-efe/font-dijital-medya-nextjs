@@ -2,6 +2,7 @@ import hizmetlerimiz from "@/assets/footerIcons/footer_hizmetlerimiz.svg";
 import hizliErisim from "@/assets/footerIcons/footer_hizli_erisim.svg";
 import iletisim from "@/assets/footerIcons/footer_iletisim.svg";
 import { Phone, Mail, MapPin } from "lucide-react";
+import { ADDRESS, MAPS_URL } from "@/lib/site";
 
 export const footerColumns = [
   {
@@ -9,11 +10,11 @@ export const footerColumns = [
     title: "Hizmetlerimiz",
     color: "#F44336",
     items: [
-      { text: "E-Ticaret Sitesi Kurulumu", href: "/e-ticaret-web-sitesi-kurulumu/" },
-      { text: "Kurumsal Web Sitesi", href: "/kurumsal-web-sitesi/" },
-      { text: "Sosyal Medya Yönetimi", href: "/sosyal-medya-yonetimi/" },
-      { text: "Sosyal Medya Reklamları", href: "/sosyal-medya-reklamlari/" },
-      { text: "Arama Motoru Opt.", href: "/arama-motoru-optimizasyonu-seo/" },
+      { text: "E-Ticaret Sitesi Kurulumu", href: "/e-ticaret-web-sitesi-kurulumu" },
+      { text: "Kurumsal Web Sitesi", href: "/kurumsal-web-sitesi" },
+      { text: "Sosyal Medya Yönetimi", href: "/sosyal-medya-yonetimi" },
+      { text: "Sosyal Medya Reklamları", href: "/sosyal-medya-reklamlari" },
+      { text: "Arama Motoru Opt.", href: "/arama-motoru-optimizasyonu-seo" },
     ],
   },
   {
@@ -36,7 +37,7 @@ export const footerColumns = [
     items: [
       { text: "+90 532 389 16 58", href: "tel:+905323891658", icon: Phone },
       { text: "info@fontdijitalmedya.com", href: "mailto:info@fontdijitalmedya.com", icon: Mail },
-      { text: "Seyhan / Adana / Türkiye", href: "#", icon: MapPin },
+      { text: ADDRESS, href: MAPS_URL, icon: MapPin },
     ],
   },
 ];

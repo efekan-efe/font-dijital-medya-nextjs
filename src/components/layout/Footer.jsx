@@ -9,39 +9,56 @@ import mail from "@/assets/footerIcons/footer_mail.svg";
 import tiktok from "@/assets/footerIcons/footer_tiktok.svg";
 import FooterLinkColumn from "../ui/FooterLinkColumn";
 import { footerColumns } from "../../../data/footer-data";
+import { EMAIL_URL, WHATSAPP_URL } from "@/lib/site";
+import CookieSettingsButton from "@/components/consent/CookieSettingsButton";
 
 const socialMediaData = [
   {
     icon: whatsapp,
-    link: "https://wa.me/905323891658",
+    link: WHATSAPP_URL,
+    label: "WhatsApp'tan yazın",
+    external: true,
   },
   {
     icon: instagram,
     link: "https://www.instagram.com/fontdijitalmedya/",
+    label: "Instagram'da Font Dijital Medya",
+    external: true,
   },
   {
     icon: facebook,
     link: "https://www.facebook.com/people/Font-Dijital-Medya-Hizmetleri/61573947961660/",
+    label: "Facebook'ta Font Dijital Medya",
+    external: true,
   },
   {
     icon: tiktok,
     link: "https://www.tiktok.com/@fontdijitalmedya",
+    label: "TikTok'ta Font Dijital Medya",
+    external: true,
   },
   {
     icon: mail,
-    link: "mailto:info@fontdijitalmedya.com",
+    link: EMAIL_URL,
+    label: "E-posta gönderin",
   },
 ];
 
 const SocialLinks = () => (
-  <div className="flex items-center gap-x-2 mt-3">
-    {socialMediaData.map((social, index) => (
-      <Link key={index} href={social.link} className="bg-primaryColor rounded-full w-10 h-10 flex justify-center items-center hover:scale-110 transition-transform duration-300">
-        {/* Ufak bir hover efekti de ekledim :) */}
-        <Image src={social.icon} alt="sosyal medya ikonları" />
-      </Link>
+  <ul className="flex items-center gap-x-2 mt-3">
+    {socialMediaData.map((social) => (
+      <li key={social.link}>
+        <a
+          href={social.link}
+          aria-label={social.label}
+          {...(social.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          className="bg-primaryColor rounded-full w-11 h-11 flex justify-center items-center hover:scale-110 transition-transform duration-300"
+        >
+          <Image src={social.icon} alt="" />
+        </a>
+      </li>
     ))}
-  </div>
+  </ul>
 );
 
 const Footer = () => {
@@ -64,7 +81,7 @@ const Footer = () => {
 
             <div>
               <div className="flex justify-start items-center gap-2 max-md:hidden">
-                <Image className="w-full h-full max-w-7" src={bizeUlasin} alt="Bize Ulaşın İkonu" />
+                <Image className="w-full h-full max-w-7" src={bizeUlasin} alt="" />
                 <h3 className="text-white font-bold text-2xl border-b-2 border-primaryColor">Bize Ulaşın</h3>
               </div>
               <SocialLinks />
@@ -82,7 +99,7 @@ const Footer = () => {
         {/* Copyright ve Hukuki Linkler (Alt Bar) */}
         <div className="mt-12 pt-6 border-t border-white/20 flex flex-col md:flex-row justify-between items-center text-sm text-gray-400 max-md:mt-4">
           <p>&copy; {new Date().getFullYear()} Font Dijital Medya. Tüm hakları saklıdır.</p>
-          <div className="flex gap-x-4 mt-4 md:mt-0 max-sm:text-center max-sm:gap-1">
+          <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 mt-4 md:mt-0 max-sm:text-center">
             <Link href="/gizlilik-politikasi" className="hover:text-white transition-colors">
               Gizlilik Politikası
             </Link>
@@ -95,6 +112,7 @@ const Footer = () => {
             <Link href="/cerez-cookie-politikasi" className="hover:text-white transition-colors">
               Çerez Politikası
             </Link>
+            <CookieSettingsButton className="hover:text-white transition-colors cursor-pointer" />
           </div>
         </div>
       </div>

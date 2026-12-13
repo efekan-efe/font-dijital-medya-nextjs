@@ -2,58 +2,116 @@
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
-/* 1. TÜM SAYFAYI KAPLAYAN YAPI (STANDART) */
-html {
-  scroll-behavior: smooth;
-  height: 100%;
-}
+/* 1. SAYFA YAPISI
+   Kaydırma tarayıcının kendi akışıyla yapılır; fare tekerleği Lenis ile yumuşatılır (bkz. SmoothScroll.jsx).
+   Not: scroll-behavior: smooth Lenis ile çakıştığı için kullanılmıyor. */
 
-/* SADECE ANA SAYFADA SNAP ÖZELLİĞİNİ AÇ */
-html:has(.homepageMain) {
-  scroll-snap-type: y mandatory;
+/* Büyük masaüstü ekranlarda (1280px+) arayüzü orantılı büyüt.
+   Tailwind ölçüleri rem olduğu için kök font boyutu yazıyı, boşlukları ve kartları birlikte ölçekler:
+   1280px → 16px, 1366px → ~17px, 1440px ve üstü → 18px. */
+@media (min-width: 1280px) {
+  html {
+    font-size: clamp(16px, 1.25vw, 18px);
+  }
 }
 
 body {
-  height: 100%;
-  overflow-y: auto;
-
-  /* --- YENİ EKLENEN KISIM (MOBİL İÇİN) --- */
-  /* Eğer sayfada .homepageMain YOKSA (yani diğer sayfalardaysak) 48px boşluk ver */
+  /* Ana sayfa dışındaki sayfalarda mutlak konumlu header'ın altında kalmamak için üst boşluk */
   &:not(:has(.homepageMain)) {
     padding-top: 48px;
   }
 }
 
-/* 2. ANA SAYFA İÇERİK YAPISI (HOMEPAGE) */
-.homepageMain section {
-  height: 100vh;
-  width: 100%;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+/* 2. ANA SAYFA BÖLÜMLERİ: her bölüm içeriği kadar yer kaplar, boşluklar bileşenlerde tanımlı */
+.homepageMain > section {
   position: relative;
-  overflow-x: hidden !important;
+  width: 100%;
+  overflow-x: clip;
 }
 
 /* 3. MASAÜSTÜ (DESKTOP) AYARLARI */
 @media (min-width: 1024px) {
-  /* --- YENİ EKLENEN KISIM (DESKTOP İÇİN) --- */
-  /* Masaüstünde diğer sayfaların üst boşluğunu artır */
+  /* Masaüstünde üst bar + header yüksekliği (rem: büyük ekran ölçeklemesiyle birlikte büyür) */
   body:not(:has(.homepageMain)) {
-    padding-top: 128px;
-  }
-
-  /* Ana sayfada Footer kilitlensin */
-  html:has(.homepageMain) .snap-footer-wrapper {
-    scroll-snap-align: start;
+    padding-top: 8rem;
   }
 }
 
-/* --- DİĞER AYARLAR (DEĞİŞMEDİ) --- */
-.snap-footer-wrapper {
-  scroll-snap-align: start;
+/* Ana sayfa hero ızgarası (mobil/tablet): iç sayfalardaki desenin CSS karşılığı, görsel indirmez */
+.hero-grid {
+  background-image:
+    linear-gradient(to right, rgb(92 69 253 / 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(92 69 253 / 0.09) 1px, transparent 1px);
+  background-size: 2.75rem 2.75rem;
+  background-position: center top;
+}
+
+/* Yorum kartı yıldızları: tek öğe, yıldız biçimli maske; --rating (0-5) kadarı sarı, kalanı gri */
+.star-rating {
+  display: inline-block;
+  width: 7.75rem;
+  height: 1.5rem;
+  background: linear-gradient(90deg, #facc15 calc(var(--rating, 5) * 20%), #d1d5db 0);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.8l3 6.6 7.2.7-5.4 4.9 1.6 7.1L12 17.4l-6.4 3.7 1.6-7.1L1.8 9.1 9 8.4z'/%3E%3C/svg%3E") left center / 1.55rem 1.5rem repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.8l3 6.6 7.2.7-5.4 4.9 1.6 7.1L12 17.4l-6.4 3.7 1.6-7.1L1.8 9.1 9 8.4z'/%3E%3C/svg%3E") left center / 1.55rem 1.5rem repeat-x;
+}
+
+/* Referans şeridi (ReferenceSlider): liste iki kez basılır, -50% kaydırınca başa sarar → kesintisiz döngü */
+.marquee-track {
+  animation: marquee 70s linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track,
+.marquee-track[data-paused] {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Çerez çubuğu sunucuda basılır; daha önce seçim yapılmışsa (layout'taki satır içi script) ilk boyamadan önce gizlenir */
+html[data-consent="set"] .cookie-banner {
+  display: none;
+}
+
+/* REVEAL: data-reveal öğeleri ekrana girerken hafifçe belirir (bkz. RevealObserver.jsx).
+   Yalnızca JS hazır olunca (.reveal-ready) gizlenir; JS yoksa içerik her zaman görünür. */
+[data-reveal] {
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal-ready [data-reveal]:not(.is-revealed) {
+  opacity: 0;
+  transform: translateY(1.25rem);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready [data-reveal]:not(.is-revealed) {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Yükleme iskeleti: soldan sağa akan hafif parıltı (hareket azaltma tercihinde aşağıdaki kural animasyonu durdurur) */
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: color-mix(in srgb, var(--color-softPink) 45%, white);
+}
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
 }
 
 .noScroll::-webkit-scrollbar {
@@ -64,45 +122,53 @@ body {
   scrollbar-width: none;
 }
 
-.heroSection .splide__pagination__page {
-  background-color: #5c45fd;
+/* --- ERİŞİLEBİLİRLİK --- */
+/* Klavye ile gezinirken odak her zaman görünür olsun */
+:focus-visible {
+  outline: 2px solid var(--color-primaryColor);
+  outline-offset: 2px;
 }
-.heroSection .splide__pagination__page.is-active {
-  background-color: #5c45fd;
-  opacity: 1;
+/* Koyu zeminlerde (footer, referans şeridi, üst bar) beyaz odak halkası */
+.focus-light :focus-visible,
+footer :focus-visible {
+  outline-color: #ffffff;
 }
 
-.splide__track {
-  padding-right: 0 !important;
-  padding-left: 0 !important;
+/* Hareket azaltma tercihi olan kullanıcılar için animasyonları kapat (kaydırmayla belirme için bkz. "REVEAL" kuralları) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Mobil alt iletişim çubuğu (ContactWidget) içeriğin son kısmını kapatmasın */
+@media (max-width: 1023.98px) {
+  body {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
 }
 
 @custom-variant dark (&:is(.dark *));
-.splide__arrows {
-  position: absolute;
-  bottom: -30px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 9;
-  width: 120px;
-}
-.splide__arrows button {
-  background-color: #5c45fd;
-  opacity: 1;
-}
-.splide__arrows button svg {
-  fill: white;
-}
 @theme {
   --color-primaryColor: #5c45fd;
   --color-secondaryColor: #432c8a;
   --color-softPink: #dbd4f5;
   --color-primaryBlack: #2f2f2f;
   --font-inter: var(--font-inter);
+  --container-7xl: 80rem;
 }
 
-strong {
-  color: var(--color-primaryColor);
+/* max-w-7xl: tablet ve masaüstünde içerik kenara yapışmasın diye en az 2.5rem kenar payı.
+   768px altında uygulanmaz (orada bölümler kendi px-5 boşluğunu kullanır; aksi halde içerik 80px daralıyordu). */
+@media (min-width: 768px) {
+  :root {
+    --container-7xl: min(80rem, calc(100vw - 5rem));
+  }
 }
 
 @theme inline {
@@ -220,5 +286,9 @@ strong {
   }
   body {
     @apply bg-background text-foreground;
+  }
+  /* WP içeriklerindeki vurgu rengi. Katman içinde olmalı ki bileşenlerdeki utility sınıfları (ör. [&_strong]:...) bunu ezebilsin */
+  strong {
+    color: var(--color-primaryColor);
   }
 }
